@@ -6,7 +6,7 @@ import lombok.Getter;
 @Entity
 @Table(name = "academic_programs")
 @Getter
-public class AcademicProgram {
+public class AcademicProgram implements CatalogItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

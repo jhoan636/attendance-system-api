@@ -1,5 +1,16 @@
+# Todo valor de este archivo se puede cambiar con una variable de entorno sin tocar el código
+# (enlace relajado de Spring Boot: spring.datasource.hikari.maximum-pool-size ->
+# SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE). La aplicación arranca solo con PORT y PG*.
+
 server:
   port: ${PORT:8080}
+  tomcat:
+    threads:
+      max: 10
+      min-spare: 2
+  compression:
+    enabled: true
+    min-response-size: 1024
 
 spring:
   application:
@@ -10,24 +21,68 @@ spring:
     username: ${PGUSER}
     password: ${PGPASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # Sin tráfico el pool baja a 0 conexiones: es lo que permite que el servicio duerma
+      # (Railway Serverless) y libera memoria en PostgreSQL.
+      maximum-pool-size: 3
+      minimum-idle: 0
+      idle-timeout: 30000
+      # PostgreSQL también puede estar dormido: el pool arranca sin exigir conexión (-1) y cada
+      # petición espera hasta 30 s a que la base acepte conexiones antes de responder 503.
+      initialization-fail-timeout: -1
+      connection-timeout: 30000
+      validation-timeout: 5000
   jpa:
+    open-in-view: false
+    show-sql: false
     hibernate:
       ddl-auto: validate
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        jdbc:
-          time_zone=UTC:
 
   flyway:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    # Si la base aún está despertando al arrancar, Flyway reintenta en vez de abortar
+    # (cada intento espera el connection-timeout de Hikari; en total unos 3 minutos).
+    connect-retries: 5
+    connect-retries-interval: 5s
 
-  springdoc:
-    swagger-ui:
-      path: /swagger-ui.html
-    api-docs:
-      path: /v3/api-docs
+# Documentación interactiva: apagada por defecto. Se enciende con SWAGGER_ENABLED=true.
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /swagger-ui.html
+
+# El aviso de Hibernate sobre errores SQL repite el detalle de PostgreSQL, que en un duplicado
+# incluye el documento o el correo completos. Los errores inesperados los registra, con traza,
+# el GlobalExceptionHandler.
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "OFF"
+
+app:
+  cors:
+    # Orígenes permitidos separados por coma (APP_CORS_ALLOWED_ORIGINS). Admite comodines.
+    allowed-origins: "*"
+  # Tamaño máximo del cuerpo de una petición, en bytes (APP_MAX_BODY_BYTES). 0 lo desactiva.
+  max-body-bytes: 16384
+  attendance:
+    # Segundos durante los que una asistencia idéntica de la misma persona (mismo servicio,
+    # curso y horas) se considera un reenvío y devuelve la ya creada (APP_ATTENDANCE_DEDUP_SECONDS).
+    # 0 lo desactiva.
+    dedup-seconds: 60
+  rate-limit:
+    # Límite de peticiones por IP, en memoria (APP_RATE_LIMIT_*). Un límite en 0 no se aplica.
+    enabled: true
+    user-lookup-per-minute: 120
+    attendance-per-minute: 120
+    user-registration-per-minute: 30
+    role-code-failures: 10
+    role-code-window-minutes: 15
+    # Cabecera con la IP del cliente (APP_RATE_LIMIT_CLIENT_IP_HEADER). Vacío = automático:
+    # X-Real-IP; si no viene, el último valor de X-Forwarded-For; si no, la dirección remota.
+    client-ip-header: ""
+    max-entries: 10000

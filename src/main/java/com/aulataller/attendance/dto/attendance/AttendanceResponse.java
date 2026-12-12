@@ -1,7 +1,6 @@
 package com.aulataller.attendance.dto.attendance;
 
 import com.aulataller.attendance.entity.Attendance;
-import com.aulataller.attendance.entity.User;
 import lombok.Builder;
 import lombok.Data;
 
@@ -11,9 +10,10 @@ import java.time.Instant;
 @Data
 @Builder
 public class AttendanceResponse {
+    /** Código que se le muestra a la persona; es el guardado en {@code attendances.session_code}. */
     private String sessionCode;
 
-    private User user;
+    private UserSummary user;
     private String serviceType;
     private String accompanimentCourse;
     private BigDecimal estimatedHours;
@@ -24,7 +24,7 @@ public class AttendanceResponse {
     public static AttendanceResponse from(Attendance attendance) {
         return AttendanceResponse.builder()
                 .sessionCode(attendance.getSessionCode())
-                .user(attendance.getUser())
+                .user(UserSummary.from(attendance.getUser()))
                 .serviceType(attendance.getServiceType() != null
                         ? attendance.getServiceType().getName()
                         : null)

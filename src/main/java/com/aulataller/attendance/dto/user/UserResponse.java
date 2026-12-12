@@ -34,8 +34,10 @@ public class UserResponse {
                 .fullName(user.getFirstName() + " " + user.getLastName())
                 .email(user.getEmail())
                 .phone(user.getPhone())
-                .campus(user.getCampus().getName())
-                .academicProgram(user.getAcademicProgram().getName())
+                .campus(user.getCampus() != null ? user.getCampus().getName() : null)
+                .academicProgram(user.getAcademicProgram() != null
+                        ? user.getAcademicProgram().getName()
+                        : null)
                 .semester(user.getSemester())
                 .role(user.getRole())
                 .active(user.isActive())

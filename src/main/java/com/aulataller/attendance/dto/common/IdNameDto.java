@@ -1,4 +1,4 @@
-package com.aulataller.attendance.dto.user;
+package com.aulataller.attendance.dto.common;
 
 public record IdNameDto(
         Long id,

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(
@@ -36,8 +37,9 @@ public class Attendance {
     @JoinColumn(name = "service_type_id", nullable = false)
     private ServiceType serviceType;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "course_id", nullable = false)
+    /** Opcional: la columna {@code course_id} admite nulos ("Ninguna" en el kiosko). */
+    @ManyToOne
+    @JoinColumn(name = "course_id")
     private AccompanimentCourse accompanimentCourse;
 
 
@@ -56,7 +58,8 @@ public class Attendance {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = Instant.now();
-        this.authorization = true;
+        // Microsegundos, que es la precisión de la columna: lo que se responde al crear es
+        // exactamente lo que queda guardado (y lo que se devuelve si la petición se reenvía).
+        this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 }

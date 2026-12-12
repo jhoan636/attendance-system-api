@@ -1,0 +1,7 @@
+# Solo entran a la imagen: .mvn/, mvnw, pom.xml y src/
+*
+!.mvn
+!mvnw
+!pom.xml
+!src
+.mvn/wrapper/maven-wrapper.jar

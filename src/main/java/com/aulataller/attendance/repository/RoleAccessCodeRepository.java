@@ -19,4 +19,7 @@ public interface RoleAccessCodeRepository extends JpaRepository<RoleAccessCode, 
             @Param("code") String code,
             @Param("today") LocalDate today
     );
+
+    /** El código tal cual, aunque esté vencido o inactivo. */
+    Optional<RoleAccessCode> findByCode(String code);
 }

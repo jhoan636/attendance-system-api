@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Respaldos de la base (nunca al repositorio) ###
+scripts/respaldo/volcados/
+*.dump
+*.dump.enc
